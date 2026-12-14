@@ -45,9 +45,9 @@ class LineItem:
 
 def bulk_discount_rate(quantity: int) -> Decimal:
     """Volume discount: 5% off at 10+ units, 10% off at 50+ units."""
-    if quantity > 50:
+    if quantity >= 50:
         return Decimal("0.10")
-    if quantity > 10:
+    if quantity >= 10:
         return Decimal("0.05")
     return Decimal("0")
 
