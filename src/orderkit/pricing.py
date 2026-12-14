@@ -43,9 +43,23 @@ class LineItem:
         return to_cents(self.unit_price * self.quantity)
 
 
+def bulk_discount_rate(quantity: int) -> Decimal:
+    """Volume discount: 5% off at 10+ units, 10% off at 50+ units."""
+    if quantity > 50:
+        return Decimal("0.10")
+    if quantity > 10:
+        return Decimal("0.05")
+    return Decimal("0")
+
+
 def subtotal(items: list[LineItem]) -> Decimal:
-    """Sum of all line totals."""
-    return to_cents(sum((item.line_total for item in items), Decimal("0")))
+    """Sum of all line totals, after each line's bulk discount."""
+    return to_cents(
+        sum(
+            (item.line_total * (1 - bulk_discount_rate(item.quantity)) for item in items),
+            Decimal("0"),
+        )
+    )
 
 
 def apply_discount_code(amount: Decimal, code: str | None) -> Decimal:
